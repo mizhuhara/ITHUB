@@ -215,16 +215,18 @@
             </div>
         @endif
 
-        {{-- Pagination Component (Matching Design Image 1) --}}
+        {{-- Pagination Component (3 pages per group) --}}
         @php
-            $curr = $currentPage ?? 1;
-            $maxP = $totalPages ?? 12;
+            $curr = (int) ($currentPage ?? 1);
+            $maxP = max(1, (int) ($totalPages ?? 1));
+            $windowStart = (int) (floor(($curr - 1) / 3) * 3 + 1);
+            $windowEnd = min($windowStart + 2, $maxP);
         @endphp
-        <div class="flex items-center justify-center gap-2 pt-4">
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-4">
             {{-- Prev --}}
             @if($curr > 1)
                 <a href="{{ route('knowledge.index', ['page' => $curr - 1, 'category' => $activeCategory]) }}" 
-                   class="w-9 h-9 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 flex items-center justify-center text-sm transition">
+                   class="w-9 h-9 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 flex items-center justify-center text-sm transition" aria-label="Sebelumnya">
                     &lsaquo;
                 </a>
             @else
@@ -233,36 +235,18 @@
                 </span>
             @endif
 
-            {{-- Page 1 --}}
-            <a href="{{ route('knowledge.index', ['page' => 1, 'category' => $activeCategory]) }}" 
-               class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs transition {{ $curr === 1 ? 'bg-blue-600 text-white shadow-sm' : 'border border-slate-200 text-slate-600 hover:bg-slate-100' }}">
-                1
-            </a>
-
-            {{-- Page 2 --}}
-            <a href="{{ route('knowledge.index', ['page' => 2, 'category' => $activeCategory]) }}" 
-               class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs transition {{ $curr === 2 ? 'bg-blue-600 text-white shadow-sm' : 'border border-slate-200 text-slate-600 hover:bg-slate-100' }}">
-                2
-            </a>
-
-            {{-- Page 3 --}}
-            <a href="{{ route('knowledge.index', ['page' => 3, 'category' => $activeCategory]) }}" 
-               class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs transition {{ $curr === 3 ? 'bg-blue-600 text-white shadow-sm' : 'border border-slate-200 text-slate-600 hover:bg-slate-100' }}">
-                3
-            </a>
-
-            <span class="px-1 text-slate-400 text-xs">...</span>
-
-            {{-- Max Page (12) --}}
-            <a href="{{ route('knowledge.index', ['page' => $maxP, 'category' => $activeCategory]) }}" 
-               class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs transition {{ $curr === $maxP ? 'bg-blue-600 text-white shadow-sm' : 'border border-slate-200 text-slate-600 hover:bg-slate-100' }}">
-                {{ $maxP }}
-            </a>
+            {{-- Page Numbers (3 per window) --}}
+            @for ($p = $windowStart; $p <= $windowEnd; $p++)
+                <a href="{{ route('knowledge.index', ['page' => $p, 'category' => $activeCategory]) }}" 
+                   class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs transition {{ $curr === $p ? 'bg-blue-600 text-white shadow-sm' : 'border border-slate-200 text-slate-600 hover:bg-slate-100' }}">
+                    {{ $p }}
+                </a>
+            @endfor
 
             {{-- Next --}}
             @if($curr < $maxP)
                 <a href="{{ route('knowledge.index', ['page' => $curr + 1, 'category' => $activeCategory]) }}" 
-                   class="w-9 h-9 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 flex items-center justify-center text-sm transition">
+                   class="w-9 h-9 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 flex items-center justify-center text-sm transition" aria-label="Selanjutnya">
                     &rsaquo;
                 </a>
             @else
