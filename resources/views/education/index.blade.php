@@ -232,16 +232,14 @@
     </div>
 
     {{-- Pagination Navigation Bar (Matching Industry Design) --}}
-    <div id="paginationBar" class="flex items-center justify-center gap-2 mt-14 mb-6">
+    <div id="paginationBar" class="flex flex-wrap items-center justify-center gap-2 mt-14 mb-6">
         <button type="button" id="prevPageBtn" onclick="changePage(currentPage - 1)" class="w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-600 text-sm font-semibold flex items-center justify-center hover:bg-slate-50 hover:border-slate-300 transition cursor-pointer" aria-label="Sebelumnya">
             <svg class="w-4 h-4 stroke-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
         </button>
 
-        <button type="button" class="page-num w-9 h-9 rounded-lg border border-blue-700 bg-blue-700 text-white text-sm font-semibold flex items-center justify-center transition cursor-pointer" onclick="changePage(1)">1</button>
-        <button type="button" class="page-num w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-600 text-sm font-semibold flex items-center justify-center hover:bg-slate-50 hover:border-slate-300 transition cursor-pointer" onclick="changePage(2)">2</button>
-        <button type="button" class="page-num w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-600 text-sm font-semibold flex items-center justify-center hover:bg-slate-50 hover:border-slate-300 transition cursor-pointer" onclick="changePage(3)">3</button>
+        <div id="paginationNumbers" class="flex flex-wrap items-center justify-center gap-2"></div>
 
         <button type="button" id="nextPageBtn" onclick="changePage(currentPage + 1)" class="w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-600 text-sm font-semibold flex items-center justify-center hover:bg-slate-50 hover:border-slate-300 transition cursor-pointer" aria-label="Selanjutnya">
             <svg class="w-4 h-4 stroke-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -325,37 +323,48 @@
         const pageItems = filteredItems.slice(startIndex, endIndex);
         pageItems.forEach(card => card.classList.remove('hidden'));
 
-        // Update pagination buttons
-        const pageBtns = document.querySelectorAll('.page-num');
-        pageBtns.forEach((btn, index) => {
-            const pageNum = index + 1;
-            if (pageNum <= totalPages) {
-                btn.classList.remove('hidden');
-                if (pageNum === currentPage) {
-                    btn.className = 'page-num w-9 h-9 rounded-lg border border-blue-700 bg-blue-700 text-white text-sm font-semibold flex items-center justify-center transition cursor-pointer';
-                } else {
-                    btn.className = 'page-num w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-600 text-sm font-semibold flex items-center justify-center hover:bg-slate-50 hover:border-slate-300 transition cursor-pointer';
-                }
-            } else {
-                btn.classList.add('hidden');
-            }
-        });
+        // Update pagination buttons dynamically
+        renderPaginationNumbers('paginationNumbers', currentPage, totalPages, 'changePage');
 
         // Prev & Next Buttons state
         const prevBtn = document.getElementById('prevPageBtn');
         const nextBtn = document.getElementById('nextPageBtn');
 
         if (currentPage === 1) {
+            prevBtn.disabled = true;
             prevBtn.classList.add('opacity-40', 'cursor-not-allowed');
         } else {
+            prevBtn.disabled = false;
             prevBtn.classList.remove('opacity-40', 'cursor-not-allowed');
         }
 
         if (currentPage === totalPages || totalPages === 0) {
+            nextBtn.disabled = true;
             nextBtn.classList.add('opacity-40', 'cursor-not-allowed');
         } else {
+            nextBtn.disabled = false;
             nextBtn.classList.remove('opacity-40', 'cursor-not-allowed');
         }
+    }
+
+    function renderPaginationNumbers(containerId, activePage, totalPages, handlerName) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        const windowStart = Math.floor((activePage - 1) / 3) * 3 + 1;
+        const windowEnd = Math.min(windowStart + 2, totalPages);
+        const pages = [];
+        for (let i = windowStart; i <= windowEnd; i++) {
+            pages.push(i);
+        }
+
+        container.innerHTML = pages.map(p => {
+            const isActive = p === activePage;
+            const cls = isActive
+                ? 'w-9 h-9 rounded-lg border border-blue-700 bg-blue-700 text-white text-sm font-semibold flex items-center justify-center transition cursor-pointer'
+                : 'w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-600 text-sm font-semibold flex items-center justify-center hover:bg-slate-50 hover:border-slate-300 transition cursor-pointer';
+            return `<button type="button" class="${cls}" onclick="${handlerName}(${p})">${p}</button>`;
+        }).join('');
     }
 
     function changePage(page) {
