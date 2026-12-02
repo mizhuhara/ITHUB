@@ -341,37 +341,7 @@
         </div>
 
         {{-- Table Footer / Pagination --}}
-        <div class="p-5 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="text-[13px] text-slate-500">
-                Showing <span class="font-semibold text-slate-800">{{ $univs->firstItem() ?? 0 }}-{{ $univs->lastItem() ?? 0 }}</span> of <span class="font-semibold text-slate-800">{{ $univs->total() }}</span> universities
-            </div>
-
-            {{-- Pagination Navigation --}}
-            <div class="flex flex-wrap items-center justify-center gap-1.5 text-[13.5px]">
-                {{-- Previous Link --}}
-                @if ($univs->onFirstPage())
-                    <span class="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-100 text-slate-300 cursor-not-allowed select-none">‹</span>
-                @else
-                    <a href="{{ $univs->previousPageUrl() }}" class="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition">‹</a>
-                @endif
-
-                {{-- Page Number Links --}}
-                @for ($page = 1; $page <= max(1, $univs->lastPage()); $page++)
-                    @if ($page == $univs->currentPage())
-                        <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-brand-600 text-white font-bold shadow-xs select-none">{{ $page }}</span>
-                    @else
-                        <a href="{{ $univs->url($page) }}" class="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition">{{ $page }}</a>
-                    @endif
-                @endfor
-
-                {{-- Next Link --}}
-                @if ($univs->hasMorePages())
-                    <a href="{{ $univs->nextPageUrl() }}" class="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition">›</a>
-                @else
-                    <span class="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-100 text-slate-300 cursor-not-allowed select-none">›</span>
-                @endif
-            </div>
-        </div>
+        @include('admin.partials.pagination', ['paginator' => $univs, 'label' => 'universities'])
 
     </div>
 

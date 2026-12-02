@@ -264,42 +264,7 @@
 
     {{-- Pagination --}}
     @if ($articles->hasPages())
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-5 py-4 border-t border-slate-100 text-center sm:text-left">
-            <span class="text-[12.5px] text-slate-500">
-                Menampilkan {{ $articles->firstItem() ?? 0 }} sampai {{ $articles->lastItem() ?? 0 }} dari total {{ $articles->total() }} artikel
-            </span>
-            <div class="flex flex-wrap items-center justify-center gap-1">
-                {{-- Prev --}}
-                @if ($articles->onFirstPage())
-                    <span class="w-8 h-8 rounded-lg border border-slate-200 text-slate-300 flex items-center justify-center cursor-not-allowed">
-                        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg>
-                    </span>
-                @else
-                    <a href="{{ $articles->previousPageUrl() }}" class="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 flex items-center justify-center transition">
-                        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg>
-                    </a>
-                @endif
-
-                @foreach ($articles->getUrlRange(1, $articles->lastPage()) as $page => $url)
-                    @if ($page === $articles->currentPage())
-                        <span class="w-8 h-8 rounded-lg bg-brand-600 text-white text-[13px] font-semibold flex items-center justify-center">{{ $page }}</span>
-                    @else
-                        <a href="{{ $url }}" class="w-8 h-8 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-[13px] flex items-center justify-center transition">{{ $page }}</a>
-                    @endif
-                @endforeach
-
-                {{-- Next --}}
-                @if ($articles->hasMorePages())
-                    <a href="{{ $articles->nextPageUrl() }}" class="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 flex items-center justify-center transition">
-                        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
-                    </a>
-                @else
-                    <span class="w-8 h-8 rounded-lg border border-slate-200 text-slate-300 flex items-center justify-center cursor-not-allowed">
-                        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
-                    </span>
-                @endif
-            </div>
-        </div>
+        @include('admin.partials.pagination', ['paginator' => $articles, 'label' => 'artikel'])
     @endif
 </div>
 @endsection

@@ -327,33 +327,7 @@
         </div>
 
         {{-- Table Footer & Pagination --}}
-        <div class="p-5 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="text-[13px] text-slate-500">
-                Showing <span class="font-semibold text-slate-800">{{ $users->firstItem() ?? 0 }}-{{ $users->lastItem() ?? 0 }}</span> of <span class="font-semibold text-slate-800">{{ $users->total() }}</span> users
-            </div>
-
-            <div class="flex items-center gap-1.5 text-[13.5px]">
-                @if ($users->onFirstPage())
-                    <span class="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-100 text-slate-300 cursor-not-allowed select-none">‹</span>
-                @else
-                    <a href="{{ $users->previousPageUrl() }}" class="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition">‹</a>
-                @endif
-
-                @for ($page = 1; $page <= max(1, $users->lastPage()); $page++)
-                    @if ($page == $users->currentPage())
-                        <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-blue-600 text-white font-bold shadow-xs select-none">{{ $page }}</span>
-                    @else
-                        <a href="{{ $users->url($page) }}" class="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition">{{ $page }}</a>
-                    @endif
-                @endfor
-
-                @if ($users->hasMorePages())
-                    <a href="{{ $users->nextPageUrl() }}" class="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition">›</a>
-                @else
-                    <span class="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-100 text-slate-300 cursor-not-allowed select-none">›</span>
-                @endif
-            </div>
-        </div>
+        @include('admin.partials.pagination', ['paginator' => $users, 'label' => 'users'])
 
     </div>
 

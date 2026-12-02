@@ -319,37 +319,7 @@
         </div>
 
         {{-- Table Footer / Pagination --}}
-        <div class="p-4 sm:p-5 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-            <div class="text-[13px] text-slate-500">
-                Showing <span class="font-semibold text-slate-800">{{ $communities->firstItem() ?? 0 }}-{{ $communities->lastItem() ?? 0 }}</span> of <span class="font-semibold text-slate-800">{{ $communities->total() }}</span> communities
-            </div>
-
-            {{-- Pagination Navigation --}}
-            <div class="flex flex-wrap items-center justify-center gap-1.5 text-[13.5px]">
-                {{-- Previous Link --}}
-                @if ($communities->onFirstPage())
-                    <span class="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-100 text-slate-300 cursor-not-allowed select-none">‹</span>
-                @else
-                    <a href="{{ $communities->previousPageUrl() }}" class="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition">‹</a>
-                @endif
-
-                {{-- Page Number Links --}}
-                @for ($page = 1; $page <= max(1, $communities->lastPage()); $page++)
-                    @if ($page == $communities->currentPage())
-                        <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-brand-600 text-white font-bold shadow-xs select-none">{{ $page }}</span>
-                    @else
-                        <a href="{{ $communities->url($page) }}" class="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition">{{ $page }}</a>
-                    @endif
-                @endfor
-
-                {{-- Next Link --}}
-                @if ($communities->hasMorePages())
-                    <a href="{{ $communities->nextPageUrl() }}" class="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition">›</a>
-                @else
-                    <span class="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-100 text-slate-300 cursor-not-allowed select-none">›</span>
-                @endif
-            </div>
-        </div>
+        @include('admin.partials.pagination', ['paginator' => $communities, 'label' => 'communities'])
 
     </div>
 
