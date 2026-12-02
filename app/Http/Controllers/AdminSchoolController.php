@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class AdminSchoolController extends Controller
@@ -40,7 +41,6 @@ class AdminSchoolController extends Controller
         if ($request->filled('search')) {
             $search = $request->input('search');
             $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")
-                ->orWhere('npsn', 'like', "%{$search}%")
                 ->orWhere('city', 'like', "%{$search}%")
                 ->orWhere('province', 'like', "%{$search}%")
                 ->orWhere('location', 'like', "%{$search}%"));
@@ -142,6 +142,26 @@ class AdminSchoolController extends Controller
         // Status default Pending untuk akun sekolah (menunggu verifikasi admin)
         if ($user->role === 'school') {
             $data['status'] = 'Pending';
+        } else {
+            $data['status'] = ! empty($data['status']) ? $data['status'] : 'Active';
+        }
+
+        if ($request->has('competencies')) {
+            $competenciesClean = array_values(array_filter($request->input('competencies', []), fn ($c) => ! empty(trim((string) $c))));
+            $data['competencies'] = $competenciesClean;
+            $data['tags'] = $competenciesClean;
+        }
+
+        if (in_array($user->role, ['school', 'university', 'company'], true)) {
+            unset($data['views']);
+        }
+
+        if (empty($data['npsn'])) {
+            do {
+                $generatedNpsn = 'SCH-'.strtoupper(Str::random(8));
+            } while (School::where('npsn', $generatedNpsn)->exists());
+
+            $data['npsn'] = $generatedNpsn;
         }
 
         if ($request->hasFile('logo')) {
@@ -171,8 +191,13 @@ class AdminSchoolController extends Controller
         $school = School::create($data);
 
         if ($request->wantsJson()) {
+            $redirectUrl = $user->role === 'school'
+                ? route('admin.schools.edit', $school->id)
+                : route('admin.schools.index');
+
             return response()->json([
                 'message' => "Sekolah \"{$data['name']}\" berhasil ditambahkan.",
+                'redirect' => $redirectUrl,
             ], 201);
         }
 
@@ -266,8 +291,13 @@ class AdminSchoolController extends Controller
         $school->update($data);
 
         if ($request->wantsJson()) {
+            $redirectUrl = in_array($user->role, ['school', 'university', 'company'], true)
+                ? route('admin.schools.edit', $school->id)
+                : route('admin.schools.index');
+
             return response()->json([
                 'message' => "Data sekolah \"{$data['name']}\" berhasil diperbarui.",
+                'redirect' => $redirectUrl,
             ]);
         }
 
@@ -376,7 +406,6 @@ class AdminSchoolController extends Controller
     private function validateSchool(Request $request): array
     {
         $validated = $request->validate([
-            'npsn' => ['required', 'string', 'max:20'],
             'name' => ['required', 'string', 'max:255'],
             'institution_type' => ['required', 'string', 'max:100', 'in:SMK IT,SMK,SMA IT,SMK Non-IT,Sekolah IT,Vokasi IT'],
             'city' => ['nullable', 'string', 'max:100'],
