@@ -48,20 +48,20 @@ class AdminSchoolController extends Controller
         if ($request->filled('status') && $request->input('status') !== 'all') {
             $status = strtolower($request->input('status'));
             if ($status === 'active') {
-                $query->whereRaw('LOWER(status) = ?', ['active']);
+                $query->whereIn('status', ['active', 'Active']);
             } elseif ($status === 'inactive') {
                 $query->where(function ($q) {
-                    $q->whereRaw('LOWER(status) = ?', ['inactive'])
-                        ->orWhereRaw('LOWER(status) != ?', ['active'])
+                    $q->whereNotIn('status', ['active', 'Active'])
                         ->orWhereNull('status');
                 });
             } else {
-                $query->whereRaw('LOWER(status) = ?', [$status]);
+                $query->whereIn('status', [$status, ucfirst($status)]);
             }
         }
 
         if ($request->filled('type') && $request->input('type') !== 'all') {
-            $query->whereRaw('LOWER(institution_type) = ?', [strtolower($request->input('type'))]);
+            $type = $request->input('type');
+            $query->whereIn('institution_type', [strtolower($type), ucfirst(strtolower($type)), strtoupper($type)]);
         }
 
         if ($request->filled('sort')) {
@@ -338,7 +338,7 @@ class AdminSchoolController extends Controller
     public function editorUpload(Request $request): JsonResponse
     {
         $request->validate([
-            'file' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,webp,svg', 'max:2048'],
+            'file' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
         ]);
 
         $path = ImageUploadService::storeAndOptimize($request->file('file'), 'editor');
@@ -386,7 +386,7 @@ class AdminSchoolController extends Controller
             'location' => ['required', 'string', 'max:150'],
             'address' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', 'string', 'max:20'],
-            'logo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:2048'],
+            'logo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'logo_url' => ['nullable', 'string', 'max:500'],
             'logo_text' => ['nullable', 'string', 'max:50'],
             'logo_bg' => ['nullable', 'string', 'max:50'],
@@ -399,7 +399,7 @@ class AdminSchoolController extends Controller
             'competencies' => ['nullable', 'array'],
             'competencies.*' => ['string', 'max:100'],
             'gallery' => ['nullable', 'array', 'max:4'],
-            'gallery.*' => ['image', 'mimes:jpeg,png,jpg,webp,svg', 'max:2048'],
+            'gallery.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'existing_gallery' => ['nullable', 'array', 'max:4'],
             'existing_gallery.*' => ['string'],
             'total_students' => ['nullable', 'integer', 'min:0'],

@@ -129,7 +129,7 @@ class ProfileTest extends TestCase
 
     public function test_user_can_upload_cv_pdf(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $user = User::factory()->create();
         $cv = UploadedFile::fake()->create('my_cv.pdf', 1200, 'application/pdf');
@@ -141,7 +141,9 @@ class ProfileTest extends TestCase
 
         $updated = $user->refresh();
         $this->assertNotNull($updated->cv_path);
-        Storage::disk('public')->assertExists($updated->cv_path);
+        Storage::disk('local')->assertExists($updated->cv_path);
+        $this->assertSame(route('profile.cv'), $updated->cv_url);
+        $this->actingAs($user)->get(route('profile.cv'))->assertOk();
     }
 
     public function test_cv_must_be_pdf(): void
@@ -172,12 +174,12 @@ class ProfileTest extends TestCase
 
     public function test_user_can_remove_cv(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $user = User::factory()->create([
             'cv_path' => 'cvs/old_cv.pdf',
         ]);
-        Storage::disk('public')->put('cvs/old_cv.pdf', 'fake-pdf-content');
+        Storage::disk('local')->put('cvs/old_cv.pdf', 'fake-pdf-content');
 
         $this->actingAs($user)->put(route('profile.update'), [
             'name' => $user->name,
@@ -186,6 +188,6 @@ class ProfileTest extends TestCase
 
         $updated = $user->refresh();
         $this->assertNull($updated->cv_path);
-        Storage::disk('public')->assertMissing('cvs/old_cv.pdf');
+        Storage::disk('local')->assertMissing('cvs/old_cv.pdf');
     }
 }

@@ -83,8 +83,8 @@ class CommunityController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'category' => ['required', 'string', 'max:100'],
             'description' => ['required', 'string', 'max:1500'],
-            'logo' => ['required', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:2048'],
-            'banner' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:2048'],
+            'logo' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'banner' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'type' => ['required', 'in:public,private,publik,privat'],
             'mode' => ['nullable', 'in:online,offline,hybrid,Online,Offline,Hybrid'],
             'location' => ['nullable', 'string', 'max:255'],
@@ -96,10 +96,10 @@ class CommunityController extends Controller
             'category.required' => 'Kategori komunitas wajib dipilih.',
             'description.required' => 'Deskripsi komunitas wajib diisi.',
             'logo.required' => 'Logo komunitas wajib diunggah.',
-            'logo.image' => 'Logo harus berupa berkas gambar (JPG, PNG, WebP, SVG).',
+            'logo.image' => 'Logo harus berupa berkas gambar (JPG, PNG, WebP).',
             'logo.max' => 'Ukuran berkas logo maksimal 2MB.',
-            'banner.image' => 'Banner harus berupa berkas gambar (JPG, PNG, WebP, SVG).',
-            'banner.max' => 'Ukuran berkas banner maksimal 4MB.',
+            'banner.image' => 'Banner harus berupa berkas gambar (JPG, PNG, WebP).',
+            'banner.max' => 'Ukuran berkas banner maksimal 2MB.',
             'type.required' => 'Jenis komunitas wajib dipilih.',
             'language.required' => 'Bahasa utama wajib diisi.',
         ]);
@@ -211,8 +211,8 @@ class CommunityController extends Controller
             'rules' => ['nullable', 'string', 'max:3000'],
             'resubmit_notes' => ['nullable', 'string', 'max:2000'],
             'tags' => ['nullable'],
-            'logo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:2048'],
-            'banner' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:2048'],
+            'logo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'banner' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
         ]);
 
         if ($request->hasFile('logo')) {

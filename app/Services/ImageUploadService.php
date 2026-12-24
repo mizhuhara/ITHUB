@@ -15,7 +15,7 @@ class ImageUploadService
      *
      * @var array<int, string>
      */
-    private const OPTIMIZABLE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+    private const OPTIMIZABLE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
 
     /**
      * JPEG and WebP compression quality for the PHP GD fallback.

@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProfileController extends Controller
 {
@@ -65,15 +66,17 @@ class ProfileController extends Controller
         }
 
         if ($request->boolean('remove_cv')) {
-            if ($user->cv_path && Storage::disk('public')->exists($user->cv_path)) {
+            if ($user->cv_path) {
+                Storage::disk('local')->delete($user->cv_path);
                 Storage::disk('public')->delete($user->cv_path);
             }
             $payload['cv_path'] = null;
         } elseif ($request->hasFile('cv')) {
-            if ($user->cv_path && Storage::disk('public')->exists($user->cv_path)) {
+            if ($user->cv_path) {
+                Storage::disk('local')->delete($user->cv_path);
                 Storage::disk('public')->delete($user->cv_path);
             }
-            $payload['cv_path'] = $request->file('cv')->store('cvs', 'public');
+            $payload['cv_path'] = $request->file('cv')->store('cvs', 'local');
         }
 
         $user->update($payload);
@@ -91,5 +94,21 @@ class ProfileController extends Controller
         $request->user()->update(['password' => $validated['password']]);
 
         return back()->with('success', 'Password berhasil diperbarui.');
+    }
+
+    public function downloadCv(Request $request): StreamedResponse
+    {
+        $user = $request->user();
+        abort_if(! $user->cv_path, 404, 'CV tidak ditemukan.');
+
+        if (Storage::disk('local')->exists($user->cv_path)) {
+            return Storage::disk('local')->download($user->cv_path, basename($user->cv_path));
+        }
+
+        if (Storage::disk('public')->exists($user->cv_path)) {
+            return Storage::disk('public')->download($user->cv_path, basename($user->cv_path));
+        }
+
+        abort(404, 'Berkas CV tidak ditemukan.');
     }
 }

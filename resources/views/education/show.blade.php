@@ -110,7 +110,7 @@
         <div class="lg:col-span-2">
             <h2 class="text-2xl font-extrabold text-slate-900 mb-4">Tentang Sekolah</h2>
             <div class="prose max-w-none text-slate-700 text-sm sm:text-base leading-relaxed mb-4 [&_a]:text-blue-600 [&_a]:underline [&_a]:font-semibold hover:[&_a]:text-blue-800 hover:[&_a]:underline [&_a]:cursor-pointer [&_a]:transition-colors [&_a]:break-all">
-                {!! $school['about'] !!}
+                {!! \App\Support\HtmlSanitizer::clean($school['about']) !!}
             </div>
         </div>
 

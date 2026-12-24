@@ -130,7 +130,7 @@
                 @endif
                 @if(!empty($article['content']))
                     <div class="prose prose-slate max-w-none text-slate-700">
-                        {!! $article['content'] !!}
+                        {!! \App\Support\HtmlSanitizer::clean($article['content']) !!}
                     </div>
                 @endif
             @endif

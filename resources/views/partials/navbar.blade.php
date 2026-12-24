@@ -2,7 +2,7 @@
     <div id="it-navbar-inner">
 
         {{-- Logo --}}
-        <a href="{{ route('dashboard') }}" class="inline-flex items-center leading-none no-underline notranslate" translate="no">
+        <a href="{{ route('welcome') }}" class="inline-flex items-center leading-none no-underline notranslate" translate="no">
             <span class="text-2xl sm:text-3xl font-black tracking-tight font-sans">
                 <span class="text-black">IT</span><span class="text-blue-600">HUB</span>
             </span>
@@ -603,36 +603,56 @@
 
         // Background polling for unread chat updates
         @auth
-        function refreshNavbarChat() {
+        // Poll with visibility pause and simple backoff on error
+        var chatPollDelay = 20000;
+        var chatPollTimer = null;
+
+        function scheduleNextChatPoll(delay) {
+            if (chatPollTimer) clearTimeout(chatPollTimer);
+            chatPollTimer = setTimeout(function () {
+                if (document.hidden) {
+                    scheduleNextChatPoll(chatPollDelay);
+                    return;
+                }
+                refreshNavbarChat(true);
+            }, delay);
+        }
+
+        function refreshNavbarChat(fromPoll) {
             fetch("{{ route('community.chat.navbar_summary') }}", {
                 headers: {
                     'Accept': 'application/json',
                     'X-Requested-With': 'XMLHttpRequest'
                 }
             })
-            .then(function (res) { return res.json(); })
+            .then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            })
             .then(function (payload) {
-                if (!payload || !payload.success || !payload.data) return;
-                var data = payload.data;
-                var unread = data.total_unread_count || 0;
+                chatPollDelay = 20000;
+                if (payload && payload.success && payload.data) {
+                    var data = payload.data;
+                    var unread = data.total_unread_count || 0;
 
-                // Update badge
-                if (chatBadge) {
-                    if (unread > 0) {
-                        chatBadge.textContent = unread > 99 ? '99+' : unread;
-                        chatBadge.style.display = 'inline-flex';
-                    } else {
-                        chatBadge.style.display = 'none';
+                    if (chatBadge) {
+                        if (unread > 0) {
+                            chatBadge.textContent = unread > 99 ? '99+' : unread;
+                            chatBadge.style.display = 'inline-flex';
+                        } else {
+                            chatBadge.style.display = 'none';
+                        }
+                    }
+
+                    if (chatDropdown && !chatDropdown.hidden && data.communities) {
+                        renderChatList(data.communities);
                     }
                 }
-
-                // If dropdown is open and we have communities data, update list HTML
-                if (chatDropdown && !chatDropdown.hidden && data.communities) {
-                    renderChatList(data.communities);
-                }
+                if (fromPoll) scheduleNextChatPoll(chatPollDelay);
             })
             .catch(function () {
-                // Ignore transient network errors
+                chatPollDelay = Math.min(chatPollDelay * 2, 60000);
+                if (fromPoll) scheduleNextChatPoll(chatPollDelay);
             });
         }
 
@@ -699,8 +719,13 @@
                 .replace(/'/g, '&#039;');
         }
 
-        // Poll every 20 seconds
-        setInterval(refreshNavbarChat, 20000);
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) {
+                refreshNavbarChat(false);
+            }
+        });
+
+        scheduleNextChatPoll(chatPollDelay);
         @endauth
     })();
 </script>

@@ -51,7 +51,7 @@ class KnowledgeController extends Controller
             'Cloud', 'Database', 'UI/UX', 'Career', 'Education',
         ];
 
-        return view('knowladge.index', [
+        return view('knowledge.index', [
             'articles' => $articles,
             'categories' => $categories,
             'activeCategory' => $category,
@@ -91,7 +91,7 @@ class KnowledgeController extends Controller
 
         $categories = ['Semua', 'Pemrograman', 'Kesehatan', 'Pertanian'];
 
-        return view('knowladge.ai', [
+        return view('knowledge.ai', [
             'aiTools' => $aiTools->values()->all(),
             'categories' => $categories,
             'activeCategory' => $category,
@@ -110,7 +110,7 @@ class KnowledgeController extends Controller
 
         $relatedTools = $aiTools->where('id', '!=', $tool['id'])->take(3)->values()->all();
 
-        return view('knowladge.ai_detail', [
+        return view('knowledge.ai_detail', [
             'tool' => $tool,
             'relatedTools' => $relatedTools,
         ]);
@@ -147,7 +147,7 @@ class KnowledgeController extends Controller
             ->map(fn (Article $a) => $this->articleToArray($a))
             ->all();
 
-        return view('knowladge.show', [
+        return view('knowledge.show', [
             'article' => $articleArray,
             'relatedArticles' => $relatedArticles,
         ]);

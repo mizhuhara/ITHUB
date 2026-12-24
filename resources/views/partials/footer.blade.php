@@ -61,7 +61,7 @@
                 <p class="it-f-col-title">Peluang & Karir</p>
                 <ul class="it-f-links">
                     <li><a href="{{ route('career.index', ['type' => 'jobs']) }}">Lowongan Pekerjaan</a></li>
-                    <li><a href="{{ route('career.index', ['type' => 'internships']) }}">Program Magang</a></li>
+                    <li><a href="{{ route('career.index', ['type' => 'internship']) }}">Program Magang</a></li>
                     <li><a href="{{ route('career.index', ['type' => 'kerja']) }}">Direktori Job Seeker</a></li>
                     <li><a href="{{ route('event.index') }}">Agenda & Event IT</a></li>
                     <li><a href="{{ route('knowledge.ai') }}">Rekomendasi Alat AI</a></li>
@@ -105,9 +105,9 @@
         <div class="it-footer-bottom">
             <p class="it-footer-copy">© {{ date('Y') }} <span class="notranslate" translate="no">ITHub</span> · Menghubungkan Pendidikan &amp; Industri IT Indonesia</p>
             <div class="it-footer-legal">
-                <a href="#">Kebijakan Privasi</a>
-                <a href="#">Syarat &amp; Ketentuan</a>
-                <a href="#">Bantuan &amp; FAQ</a>
+                <span aria-disabled="true">Kebijakan Privasi</span>
+                <span aria-disabled="true">Syarat &amp; Ketentuan</span>
+                <span aria-disabled="true">Bantuan &amp; FAQ</span>
             </div>
         </div>
     </div>

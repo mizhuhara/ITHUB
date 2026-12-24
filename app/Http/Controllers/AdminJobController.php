@@ -260,9 +260,9 @@ class AdminJobController extends Controller
             'company_size' => ['required', 'string', 'max:100'],
             'is_active' => ['nullable'],
             'image' => ['nullable', 'string', 'max:500'],
-            'image_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:2048'],
+            'image_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
             'logo_url' => ['nullable', 'string', 'max:500'],
-            'logo_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:2048'],
+            'logo_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
         ]);
 
         $companyName = $isCompany ? ($company?->name ?? ($validated['company'] ?? 'Perusahaan')) : $validated['company'];
@@ -458,9 +458,9 @@ class AdminJobController extends Controller
             'company_size' => ['required', 'string', 'max:100'],
             'is_active' => ['nullable'],
             'image' => ['nullable', 'string', 'max:500'],
-            'image_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:2048'],
+            'image_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
             'logo_url' => ['nullable', 'string', 'max:500'],
-            'logo_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:2048'],
+            'logo_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
         ]);
 
         $companyName = $isCompany ? ($company?->name ?? ($job->company ?: 'Perusahaan')) : $validated['company'];

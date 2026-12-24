@@ -140,8 +140,8 @@ class AdminCommunityController extends Controller
             'status' => ['required', 'in:active,inactive'],
             'approval_status' => ['nullable', 'in:pending,approved,rejected'],
             'tags' => ['nullable'],
-            'logo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:2048'],
-            'banner' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:4096'],
+            'logo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'banner' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
         ]);
 
         unset($validated['logo'], $validated['banner']);

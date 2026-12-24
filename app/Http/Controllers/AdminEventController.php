@@ -34,7 +34,7 @@ class AdminEventController extends Controller
         // Type filter (only for admin users, not institution roles)
         $activeType = strtolower($request->query('type', 'all'));
         if (! $isInstitution && $activeType !== 'all') {
-            $query->whereRaw('LOWER(organizer_type) = ?', [$activeType]);
+            $query->whereIn('organizer_type', [$activeType, ucfirst($activeType)]);
         }
 
         // Search

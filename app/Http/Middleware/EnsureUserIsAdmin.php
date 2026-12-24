@@ -33,7 +33,7 @@ class EnsureUserIsAdmin
         $prefixes = $manageable[$user->role] ?? [];
 
         foreach ($prefixes as $prefix) {
-            if (str_starts_with($path, $prefix)) {
+            if ($path === $prefix || str_starts_with($path, $prefix.'/')) {
                 return $next($request);
             }
         }

@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Notifications\VerifyEmailNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -14,12 +13,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable([
-    'name', 'email', 'password', 'role', 'status', 'email_verified_at',
-    'avatar', 'portfolio_url', 'instagram_url', 'linkedin_url', 'cv_path',
-    'org_contact', 'org_phone', 'org_address', 'org_doc',
-    'membership_status', 'membership_plan', 'membership_started_at', 'membership_expires_at', 'is_premium_active',
-])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -87,7 +80,7 @@ class User extends Authenticatable implements MustVerifyEmail
             return $this->cv_path;
         }
 
-        return asset('storage/'.$this->cv_path);
+        return route('profile.cv');
     }
 
     public function getCvNameAttribute(): ?string

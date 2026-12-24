@@ -92,6 +92,7 @@ Route::get('/campus/{id}', [CampusController::class, 'show'])->name('campus.show
 
 Route::get('/industry', [IndustryController::class, 'index'])->name('industry');
 Route::post('/industry/company/{company}/view', [IndustryController::class, 'incrementView'])
+    ->middleware('throttle:30,1')
     ->name('industry.company.view');
 
 Route::get('/career', [CareerController::class, 'index'])->name('career.index');
@@ -142,10 +143,10 @@ Route::get('/ticket/{ticket_code}/certificate', [CertificateController::class, '
     ->name('ticket.certificate');
 
 Route::get('/community', [CommunityController::class, 'index'])->name('community.index');
-Route::get('/community/create', [CommunityController::class, 'create'])->name('community.create');
-Route::post('/community', [CommunityController::class, 'store'])->name('community.store')->middleware('throttle:15,1');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/community/create', [CommunityController::class, 'create'])->name('community.create');
+    Route::post('/community', [CommunityController::class, 'store'])->name('community.store')->middleware('throttle:15,1');
     Route::get('/community/my', [CommunityController::class, 'my'])->name('community.my');
     Route::get('/community/{community}/manage', [CommunityController::class, 'manage'])->name('community.manage');
     Route::put('/community/{community}/manage', [CommunityController::class, 'updateSettings'])->name('community.manage.update');
@@ -352,6 +353,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard/user', [DashboardController::class, 'user'])->name('dashboard.user');
     Route::get('/dashboard/applications', [MyApplicationController::class, 'index'])->name('applications.index');
     Route::get('/dashboard/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::get('/dashboard/profile/cv', [ProfileController::class, 'downloadCv'])->name('profile.cv');
     Route::put('/dashboard/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/dashboard/password', [ProfileController::class, 'updatePassword'])
         ->middleware('throttle:6,1')

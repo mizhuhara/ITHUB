@@ -80,9 +80,17 @@ class CommunityTest extends TestCase
         $response->assertSee('Tambah Komunitas');
     }
 
+    public function test_guest_is_redirected_from_create_community_page(): void
+    {
+        $this->get(route('community.create'))->assertRedirect(route('login'));
+        $this->post(route('community.store'), [])->assertRedirect(route('login'));
+    }
+
     public function test_user_can_view_create_community_page(): void
     {
-        $response = $this->get(route('community.create'));
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get(route('community.create'));
 
         $response->assertOk();
         $response->assertSee('Buat Komunitas Baru');
@@ -136,7 +144,9 @@ class CommunityTest extends TestCase
 
     public function test_community_creation_validation_errors(): void
     {
-        $response = $this->post(route('community.store'), []);
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post(route('community.store'), []);
 
         $response->assertSessionHasErrors([
             'name',

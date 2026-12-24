@@ -36,32 +36,32 @@ class AdminUnivController extends Controller
 
         $query = $this->visibleUnivs();
         if ($request->filled('search')) {
-            $search = strtolower($request->input('search'));
+            $search = trim($request->input('search'));
             $query->where(function ($q) use ($search) {
-                $q->whereRaw('LOWER(name) LIKE ?', ["%{$search}%"])
-                    ->orWhereRaw('LOWER(city) LIKE ?', ["%{$search}%"])
-                    ->orWhereRaw('LOWER(province) LIKE ?', ["%{$search}%"])
-                    ->orWhereRaw('LOWER(location) LIKE ?', ["%{$search}%"]);
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('city', 'like', "%{$search}%")
+                    ->orWhere('province', 'like', "%{$search}%")
+                    ->orWhere('location', 'like', "%{$search}%");
             });
         }
 
         if ($request->filled('status') && $request->input('status') !== 'all') {
             $status = strtolower($request->input('status'));
             if ($status === 'active') {
-                $query->whereRaw('LOWER(status) = ?', ['active']);
+                $query->whereIn('status', ['active', 'Active']);
             } elseif ($status === 'inactive') {
                 $query->where(function ($q) {
-                    $q->whereRaw('LOWER(status) = ?', ['inactive'])
-                        ->orWhereRaw('LOWER(status) != ?', ['active'])
+                    $q->whereNotIn('status', ['active', 'Active'])
                         ->orWhereNull('status');
                 });
             } else {
-                $query->whereRaw('LOWER(status) = ?', [$status]);
+                $query->whereIn('status', [$status, ucfirst($status)]);
             }
         }
 
         if ($request->filled('type') && $request->input('type') !== 'all') {
-            $query->whereRaw('LOWER(type) = ?', [strtolower($request->input('type'))]);
+            $type = $request->input('type');
+            $query->whereIn('type', [strtolower($type), ucfirst(strtolower($type)), strtoupper($type)]);
         }
 
         if ($request->filled('sort')) {
@@ -84,7 +84,7 @@ class AdminUnivController extends Controller
         }
 
         $totalUnivs = (clone $query)->count();
-        $activePartners = (clone $query)->whereRaw('LOWER(status) = ?', ['active'])->count();
+        $activePartners = (clone $query)->whereIn('status', ['active', 'Active'])->count();
         $newSubmissions = (clone $query)->where('created_at', '>=', now()->subDays(30))->count();
 
         $univs = $query->paginate(6)->withQueryString();

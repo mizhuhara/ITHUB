@@ -8,6 +8,7 @@ use App\Models\School;
 use App\Models\University;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -33,18 +34,19 @@ class AppServiceProvider extends ServiceProvider
                 $summary = CommunityChatController::getUserChatSummary($user);
                 $view->with('navbarChatSummary', $summary);
 
-                // Ambil logo institusi berdasarkan role agar tampil di navbar
-                $navbarLogoUrl = null;
-                if ($user->role === 'school') {
-                    $institution = School::where('user_id', $user->id)->first();
-                    $navbarLogoUrl = $institution->logo_url ?? null;
-                } elseif ($user->role === 'company') {
-                    $institution = Company::where('user_id', $user->id)->first();
-                    $navbarLogoUrl = $institution->logo_url ?? null;
-                } elseif ($user->role === 'university') {
-                    $institution = University::where('user_id', $user->id)->first();
-                    $navbarLogoUrl = $institution->logo_url ?? null;
-                }
+                // Ambil logo institusi berdasarkan role agar tampil di navbar (cache singkat)
+                $navbarLogoUrl = Cache::remember(
+                    "navbar_logo:{$user->id}:{$user->role}",
+                    now()->addMinutes(5),
+                    function () use ($user) {
+                        return match ($user->role) {
+                            'school' => School::where('user_id', $user->id)->value('logo_url'),
+                            'company' => Company::where('user_id', $user->id)->value('logo_url'),
+                            'university' => University::where('user_id', $user->id)->value('logo_url'),
+                            default => null,
+                        };
+                    }
+                );
                 $view->with('navbarLogoUrl', $navbarLogoUrl ?? $user->avatar_url);
             } else {
                 $view->with('navbarChatSummary', [

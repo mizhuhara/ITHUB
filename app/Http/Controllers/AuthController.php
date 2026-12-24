@@ -232,7 +232,7 @@ class AuthController extends Controller
             $request->session()->forget('promo_popup_seen');
         }
 
-        if ($user->role === 'user' || strtolower((string) $user->status) === 'active') {
+        if ($user->role === 'user') {
             if (! $user->hasVerifiedEmail()) {
                 $user->markEmailAsVerified();
             }
